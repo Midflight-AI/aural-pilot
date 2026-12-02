@@ -1,4 +1,5 @@
 import { nanoid } from "@/lib/id";
+import { apiManagedInterviewIds, recordInterviewDeletions } from "@/lib/interview-deletion";
 import { INTERVIEW_TEMPLATES } from "@/lib/interview-templates";
 import { getSessionOverallScore } from "@/lib/session-score";
 import { TRPCError } from "@trpc/server";
@@ -58,6 +59,15 @@ function emptyDashboard() {
 /* ------------------------------------------------------------------ */
 /*  Helper: verify the caller has access to an interview via org      */
 /* ------------------------------------------------------------------ */
+
+async function refuseApiManaged(ids: string[]) {
+  if ((await apiManagedInterviewIds(ids)).length) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "This interview is managed by the app that created it through the API. Archive it there instead.",
+    });
+  }
+}
 
 async function getInterviewWithAccess(
   supabase: Parameters<typeof getOrgMembership>[0],
@@ -643,6 +653,8 @@ export const interviewRouter = router({
         assertMinRole(result.role, "MEMBER");
       }
 
+      await refuseApiManaged([input.id]);
+      await recordInterviewDeletions(ctx.user.id, [{ id: input.id, title: result.interview.title }]);
       await ctx.supabase.from("interviews").delete().eq("id", input.id);
       return { success: true };
     }),
@@ -650,7 +662,7 @@ export const interviewRouter = router({
   deleteMany: protectedProcedure
     .input(z.object({ ids: z.array(z.string()).min(1) }))
     .mutation(async ({ ctx, input }) => {
-      await Promise.all(
+      const interviews = await Promise.all(
         input.ids.map(async (id) => {
           const result = await getInterviewWithAccess(
             ctx.supabase,
@@ -671,9 +683,12 @@ export const interviewRouter = router({
             });
           }
           assertMinRole(result.role, "MEMBER");
+          return { id, title: result.interview.title };
         }),
       );
 
+      await refuseApiManaged(input.ids);
+      await recordInterviewDeletions(ctx.user.id, interviews);
       await ctx.supabase.from("interviews").delete().in("id", input.ids);
       return { success: true, count: input.ids.length };
     }),

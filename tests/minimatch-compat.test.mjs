@@ -14,10 +14,11 @@ test('legacy ESLint consumers retain callable, constructor and defaulted glob AP
   assert.equal(match.minimatch('a.ts', '*.ts'), true);
 });
 
-test('globparts amplification is bounded by the patched upstream implementation', () => {
+test('globparts amplification is refused by the patched upstream implementation', () => {
   const pattern = Array(30).fill('**/../a/b').join('/');
-  const matcher = new match.Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: 64 });
-  assert.ok(matcher.set.length <= 64);
+  assert.throws(() => new match.Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: 64 }), {
+    name: 'RangeError', message: /too many patterns/,
+  });
 });
 
 test('legacy import lint rule still rejects forbidden internal imports', () => {
