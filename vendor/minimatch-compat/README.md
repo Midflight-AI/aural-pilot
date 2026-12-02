@@ -9,5 +9,5 @@ replacement for consumers inspecting regex source or flags.
 
 The TypeScript parser receives minimatch 11.0.10 directly. Remove this adapter when
 the lint plugins support the current upstream interface. Tests exercise legacy
-calls, the actual import lint rule, and bounded globparts preprocessing from
+calls, the actual import lint rule, and refused globparts amplification from
 GHSA-g3hv-75wg-m249. No advisory is suppressed and the security audit stays enabled.
