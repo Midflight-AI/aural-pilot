@@ -125,7 +125,7 @@
     "sharp": "$sharp",
     "minimatch": "$minimatch",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.3"
+      "minimatch": "11.0.10"
     },
     "@vercel/cli-config": {
       "zod": "4.6.7"
