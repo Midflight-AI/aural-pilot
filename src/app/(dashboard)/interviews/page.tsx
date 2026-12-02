@@ -312,6 +312,7 @@ export default function InterviewsPage() {
       utils.interview.list.invalidate();
       toast({ title: t("interviews.interviewDeleted") });
     },
+    onError: (err) => toast({ title: "Could not delete", description: err.message, variant: "destructive" }),
   });
 
   const deleteManyMutation = trpc.interview.deleteMany.useMutation({
@@ -325,6 +326,7 @@ export default function InterviewsPage() {
             : t("interviews.interviewsDeleted", { count: data.count }),
       });
     },
+    onError: (err) => toast({ title: "Could not delete", description: err.message, variant: "destructive" }),
   });
 
   const handleBatchDelete = useCallback(() => {
